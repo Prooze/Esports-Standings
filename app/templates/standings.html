@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Standings {{ season_year }}</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 12px; }
+    input { padding: 10px; width: 280px; max-width: 100%; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #f6f6f6; position: sticky; top: 0; }
+    .rank { font-weight: 700; width: 60px; }
+  </style>
+</head>
+<body>
+  <div style="display:flex; justify-content: space-between; align-items:center;">
+  <h1>Season {{ season_year }} Standings</h1>
+
+  <a href="/admin/login"
+     style="
+       text-decoration:none;
+       padding:8px 14px;
+       border:1px solid #ccc;
+       border-radius:6px;
+       font-size:14px;
+       background:#f7f7f7;
+       color:black;
+     ">
+    Admin Login
+  </a>
+</div>
+
+  <input id="q" placeholder="Search player..." oninput="filterRows()" />
+
+  <table>
+    <thead>
+      <tr>
+        <th class="rank">Rank</th>
+        <th>Player</th>
+        <th>Points</th>
+        <th>Events</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      {% for r in rows %}
+      <tr>
+        <td class="rank">{{ r.rank }}</td>
+        <td class="player">{{ r.name }}</td>
+        <td>{{ r.points }}</td>
+        <td>{{ r.eventsCounted }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    function filterRows() {
+      const q = document.getElementById("q").value.toLowerCase();
+      const rows = document.querySelectorAll("#tbody tr");
+      rows.forEach(tr => {
+        const name = tr.querySelector(".player").textContent.toLowerCase();
+        tr.style.display = name.includes(q) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

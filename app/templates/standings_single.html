@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Standings</title>
+  <style>
+    body { font-family: system-ui; margin: 24px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; }
+    th { border-bottom: 1px solid #ddd; }
+    .topbar { display:flex; justify-content: space-between; align-items:center; gap:12px; }
+    .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-top:16px; }
+    input[type="text"] { padding: 10px; width: 320px; max-width: 100%; }
+    select { padding: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div>
+      <h1 style="margin:0;">Standings</h1>
+      <div style="opacity:.7;">Filter by season + game</div>
+    </div>
+    <a href="/admin" style="text-decoration:none;">
+      <button>Admin</button>
+    </a>
+  </div>
+
+  <form method="get" action="/standings/view" class="filters">
+    <div>
+      <label>Season</label><br/>
+      <select name="season_year">
+        {% for y in season_options %}
+          <option value="{{ y }}" {% if y == season_year %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Game</label><br/>
+      <select name="game">
+        {% for g in game_options %}
+          <option value="{{ g.key }}" {% if g.key == game %}selected{% endif %}>{{ g.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <button type="submit">Apply</button>
+    </div>
+  </form>
+
+  <div style="margin-top:16px;">
+    <input id="search" type="text" placeholder="Search player..." />
+  </div>
+
+  <table id="table">
+    <thead>
+      <tr>
+        <th style="width:90px;">Rank</th>
+        <th>Player</th>
+        <th style="width:140px;">Points</th>
+        <th style="width:140px;">Events</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.rank }}</td>
+        <td class="player">{{ r.name }}</td>
+        <td>{{ r.points }}</td>
+        <td>{{ r.eventsCounted }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+<script>
+  const search = document.getElementById("search");
+  const rows = Array.from(document.querySelectorAll("#table tbody tr"));
+  search.addEventListener("input", () => {
+    const q = search.value.toLowerCase();
+    rows.forEach(tr => {
+      const name = tr.querySelector(".player").textContent.toLowerCase();
+      tr.style.display = name.includes(q) ? "" : "none";
+    });
+  });
+</script>
+
+</body>
+</html>

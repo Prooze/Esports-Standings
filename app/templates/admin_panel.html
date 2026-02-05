@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin</title>
+</head>
+
+<body style="font-family: system-ui; margin: 24px;">
+  <div style="display:flex; justify-content: space-between; align-items:center;">
+    <h1>Admin Panel</h1>
+    <form method="post" action="/admin/logout">
+      <button type="submit">Logout</button>
+    </form>
+  </div>
+
+  {% if error %}
+    <p style="color: red;">{{ error }}</p>
+  {% endif %}
+
+  <form method="post" action="/admin/sync/tournament" style="margin: 16px 0;">
+    <div style="margin: 8px 0;">
+      <label>Tournament URL</label><br/>
+      <input name="tournament_url"
+             placeholder="https://www.start.gg/tournament/smash-champions-8/"
+             style="width: 520px; max-width: 100%;"
+             required />
+    </div>
+
+    <div style="margin: 8px 0;">
+      <label>Season Year</label><br/>
+      <input name="season_year" type="number" value="{{ season_year or 2026 }}" />
+    </div>
+
+    <button type="submit">Sync & Update Standings</button>
+  </form>
+
+  {% if result %}
+    <h2>Synced</h2>
+    <pre>{{ result | tojson(indent=2) }}</pre>
+    {% if result.seasonYear %}
+      <p><a href="/standings/{{ result.seasonYear }}/view">View Standings</a></p>
+    {% endif %}
+  {% endif %}
+
+  <hr style="margin: 24px 0;"/>
+
+  <h2>Synced tournaments (Season {{ season_year }})</h2>
+
+  {% if synced and synced|length > 0 %}
+    <table style="border-collapse: collapse; width: 100%; margin-top: 12px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; border-bottom:1px solid #ddd; padding:8px;">Tournament</th>
+          <th style="text-align:left; border-bottom:1px solid #ddd; padding:8px;">Event</th>
+          <th style="text-align:left; border-bottom:1px solid #ddd; padding:8px;">Entrants</th>
+          <th style="border-bottom:1px solid #ddd; padding:8px;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in synced %}
+          <tr>
+            <td style="border-bottom:1px solid #eee; padding:8px;">
+              <div><b>{{ t.tournamentName or "(unknown)" }}</b></div>
+              <div style="font-size:12px; opacity:0.7;">{{ t.tournamentSlug }}</div>
+            </td>
+
+            <td style="border-bottom:1px solid #eee; padding:8px;">
+              {{ t.eventName }}
+            </td>
+
+            <td style="border-bottom:1px solid #eee; padding:8px;">
+              {{ t.numEntrants }}
+            </td>
+
+            <td style="border-bottom:1px solid #eee; padding:8px; text-align:right;">
+              {% if t.tournamentSlug %}
+                <form method="post"
+                      action="/admin/tournament/delete"
+                      onsubmit="return confirm('Remove this tournament from the season?');">
+                  <input type="hidden" name="season_year" value="{{ t.seasonYear }}" />
+                  <input type="hidden" name="tournament_slug" value="{{ t.tournamentSlug }}" />
+                  <button type="submit">Remove</button>
+                </form>
+              {% else %}
+                <em style="font-size:12px;">No slug stored</em>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No tournaments synced yet.</p>
+  {% endif %}
+</body>
+</html>
